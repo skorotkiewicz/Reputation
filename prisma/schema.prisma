@@ -70,13 +70,13 @@ model Session {
 
 // A revocable, vote-only credential for a personal device. Store the hash, never the token.
 model DeviceToken {
-  id        String   @id @default(uuid()) @db.Uuid
-  tokenHash String   @unique @db.Char(64)
-  label     String   @db.VarChar(60)
-  userId    String   @db.Uuid
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
-  expiresAt DateTime @db.Timestamptz(3)
+  id        String    @id @default(uuid()) @db.Uuid
+  tokenHash String    @unique @db.Char(64)
+  label     String    @db.VarChar(60)
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime? @db.Timestamptz(3)
 
   @@index([userId, expiresAt])
   @@schema("reputation")

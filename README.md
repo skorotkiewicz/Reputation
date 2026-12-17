@@ -31,7 +31,7 @@ Run `bun run check` for type checks and `bun run build` for a production build. 
 
 ## Badge API (v1)
 
-Any signed-in user can create a named key under **API keys** (`/account/api-keys`), even without a badge. Copy it when it’s created; only a hash is stored. Keys can only vote as their account, expire after 90 days, and can be revoked at any time. Use HTTPS for any deployed API, and keep keys out of URLs, logs, and client-side bundles.
+Any signed-in user can create a named key under **API keys** (`/account/api-keys`), even without a badge. Copy it when it’s created; only a hash is stored. Keys can only vote as their account. New keys expire after 90 days by default; check **Never expires** when creating a key to opt out. All keys can be revoked at any time, including non-expiring keys for lost devices. Use HTTPS for any deployed API, and keep keys out of URLs, logs, and client-side bundles.
 
 | Method | Path | Access |
 | --- | --- | --- |

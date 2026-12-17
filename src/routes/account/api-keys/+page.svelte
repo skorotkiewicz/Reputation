@@ -20,9 +20,13 @@
 <section class="panel narrow">
   <p class="eyebrow">Account / Devices</p>
   <h1>API keys</h1>
-  <p class="muted">Give a device permission to vote as you. Your web and device votes share the same daily limit. Keys expire after 90 days.</p>
+  <p class="muted">Give a device permission to vote as you. Your web and device votes share the same daily limit. Keys expire after 90 days by default.</p>
   <form method="POST" action="?/create" use:enhance={() => { copyStatus = ''; }} class="stack">
     <label>Key name <input name="label" maxlength="60" placeholder="My Orville badge" required /></label>
+    <label class="key-expiration">
+      <input type="checkbox" name="neverExpires" value="yes" />
+      Never expires
+    </label>
     <button class="button primary">Create API key</button>
   </form>
   {#if form?.message}<p class="notice" role="alert">{form.message}</p>{/if}
@@ -42,7 +46,12 @@
       <ul class="history">
         {#each data.keys as key (key.id)}
           <li>
-            <span>{key.label} <small class="muted">· Expires <time datetime={key.expiresAt}>{key.expiresAt}</time> UTC</small></span>
+            <span>
+              {key.label}
+              <small class="muted">
+                · {#if key.expiresAt}Expires <time datetime={key.expiresAt}>{key.expiresAt}</time> UTC{:else}Never expires{/if}
+              </small>
+            </span>
             <form method="POST" action="?/revoke" use:enhance>
               <input type="hidden" name="id" value={key.id} />
               <button class="text-button" aria-label={`Revoke ${key.label}`}>Revoke</button>
@@ -55,3 +64,12 @@
     {/if}
   </div>
 </section>
+
+<style>
+  .key-expiration {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+  }
+  .key-expiration input { margin: 0; }
+</style>
