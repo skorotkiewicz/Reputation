@@ -18,8 +18,8 @@ function createAuth() {
     secret,
     baseURL,
     socialProviders: socialProviders(),
-    // Password registrations are not email-verified; do not merge accounts by email.
-    account: { accountLinking: { enabled: false }, encryptOAuthTokens: true },
+    // Only link accounts automatically when both sides have verified the same email.
+    account: { accountLinking: { enabled: true }, encryptOAuthTokens: true },
     onAPIError: { errorURL: new URL('/sign-in?oauthError=1', baseURL).href },
     database: prismaAdapter(db(), { provider: 'postgresql', transaction: true }),
     advanced: { database: { generateId: 'uuid' } },
