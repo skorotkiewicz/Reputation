@@ -98,7 +98,7 @@ export const actions = {
       if (error && typeof error === 'object' && 'code' in error && error.code === 'P2002') {
         return fail(409, {
           ...input,
-          message: 'That badge URL is taken, or you just created a badge in another tab.',
+          message: 'That badge URL is taken. Choose another one.',
         });
       }
       throw error;
