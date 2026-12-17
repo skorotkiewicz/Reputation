@@ -1,0 +1,67 @@
+# Reputation
+
+An opt-in, shareable +/− badge built with SvelteKit, Prisma and PostgreSQL. Your badge is public at `/badge/<name>`. Registration and sign-in use email and password locally; Prisma runs only on the server. Each badge includes a QR code that opens its public page.
+
+## Run locally
+
+Requires Bun (package manager), a current Node.js LTS, and PostgreSQL. The example uses PostgreSQL 17 on port 5432.
+
+```sh
+bun install
+cp -n .env.example .env
+# Edit .env to set DATABASE_URL with your local PostgreSQL password.
+bun run db:deploy
+bun run db:generate
+bun run dev
+```
+
+The `reputation` database **schema** and its own migration history are isolated from existing tables in `public`. Preserve `?schema=reputation` in `DATABASE_URL`; URL-encode special characters in the password. Never commit `.env`.
+
+## Customize and share your badge
+
+In **My badge**, you can set optional avatar and background images with direct HTTPS URLs. Visitors’ browsers load the images directly from their hosts. If you leave a URL blank or an image fails to load, the badge shows your initials for the avatar or the default landscape for the background.
+
+The QR code encodes the public badge URL. For a deployed site behind a proxy, set SvelteKit’s `ORIGIN` environment variable to the public site URL. A QR code generated on `localhost` won’t reach your dev server from another device.
+
+## How voting works
+
+- Anyone can see a published badge and its plus and minus totals. The public API also returns a distinct voter count. Voter identities and vote histories aren’t public.
+- A signed-in account can vote once per badge per UTC calendar day, except on its own badge. The database enforces that rule with the composite key in `prisma/schema.prisma`.
+- You can switch today’s vote between plus and minus, but you can’t remove it. After midnight UTC it’s locked, and a new voting day starts.
+
+## Prisma workflow
+
+Edit `prisma/schema.prisma`, then use `bun run db:migrate --name describe_your_change` to create and apply a migration in development. Run `bun run db:generate` after schema changes, or `bun run db:studio` to inspect the data. Use a disposable development database when experimenting with migrations; do not reset a shared database.
+
+Run `bun run format` to format the project with Oxfmt, `bun run check` for type checks, and `bun run build` for a production build. Before exposing this local prototype publicly, add verified sign-in, abuse controls (including rate limits), and badge removal/reporting. A signed-in account is not proof of a unique person.
+
+## Badge API (v1)
+
+Any signed-in user can create a named key under **API keys** (`/account/api-keys`), even without a badge. Copy it when it’s created; only a hash is stored. Keys can only vote as their account. New keys expire after 90 days by default; check **Never expires** when creating a key to opt out. All keys can be revoked at any time, including non-expiring keys for lost devices. Use HTTPS for any deployed API, and keep keys out of URLs, logs, and client-side bundles.
+
+| Method | Path                        | Access                                                                                                                     |
+| ------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/api/v1/badges/:slug`      | Public: returns badge details, totals (`plus`, `minus`, `people`), and the current UTC `votingDay`.                        |
+| `PUT`  | `/api/v1/badges/:slug/vote` | Bearer key: set today’s vote with JSON `{"day":"YYYY-MM-DD","direction":"plus"}` (or `"minus"`). Both fields are required. |
+
+### Required UTC voting day
+
+Every `PUT` vote must include `day` as a `YYYY-MM-DD` string matching the server’s current UTC date. Copy `votingDay` from the badge’s `GET` response; don’t use your local calendar date or omit the field.
+
+- **`400 invalid_day`**: `day` is missing or isn’t a valid date in `YYYY-MM-DD` format.
+- **`409 not_current_day`**: `day` is valid but isn’t the current UTC day. The response includes the current `votingDay`.
+
+Keep the original `day` when retrying the same vote so a retry after midnight can’t cast a new one. Repeating a vote on the same day doesn’t stack, and web and API votes share the same limit.
+
+```sh
+# Public: assumes someone has published a badge with the slug alice.
+curl http://localhost:5173/api/v1/badges/alice
+
+# Set REPUTATION_API_KEY and replace YYYY-MM-DD with the returned votingDay:
+curl -X PUT http://localhost:5173/api/v1/badges/alice/vote \
+  -H "Authorization: Bearer $REPUTATION_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"day":"YYYY-MM-DD","direction":"plus"}'
+```
+
+A QR code or NFC tag on a physical badge can open its public page. A device carrying an API key acts as the account that paired it, not whoever presses its buttons. Never program a badge owner’s secret into a badge intended for other people to vote on that owner.
