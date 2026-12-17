@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://svelte.dev/docs/kit"><img src="https://img.shields.io/badge/SvelteKit-B8320E?style=flat-square&amp;logo=svelte&amp;logoColor=white" alt="SvelteKit" /></a>
+  <a href="https://www.better-auth.com/"><img src="https://img.shields.io/badge/Better%20Auth-000000?style=flat-square&amp;logo=betterauth&amp;logoColor=white" alt="Better Auth" /></a>
   <a href="https://www.prisma.io/orm"><img src="https://img.shields.io/badge/Prisma-2D3748?style=flat-square&amp;logo=prisma&amp;logoColor=white" alt="Prisma" /></a>
   <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&amp;logo=postgresql&amp;logoColor=white" alt="PostgreSQL" /></a>
   <a href="https://bun.sh/"><img src="https://img.shields.io/badge/Bun-2D2926?style=flat-square&amp;logo=bun&amp;logoColor=white" alt="Bun" /></a>
