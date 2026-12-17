@@ -1,6 +1,6 @@
 # Reputation
 
-An opt-in, shareable +/− badge built with SvelteKit, Prisma and PostgreSQL. Your badge is public at `/badge/<name>`. Registration and sign-in use email and password locally; Prisma runs only on the server.
+An opt-in, shareable +/− badge built with SvelteKit, Prisma and PostgreSQL. Your badge is public at `/badge/<name>`. Registration and sign-in use email and password locally; Prisma runs only on the server. Each badge includes a QR code that opens its public page.
 
 ## Run locally
 
@@ -17,6 +17,12 @@ bun run dev
 
 The `reputation` database **schema** and its own migration history are isolated from existing tables in `public`. Preserve `?schema=reputation` in `DATABASE_URL`; URL-encode special characters in the password. Never commit `.env`.
 
+## Customize and share your badge
+
+In **My badge**, you can set optional avatar and background images with direct HTTPS URLs. Visitors’ browsers load the images directly from their hosts. If you leave a URL blank or an image fails to load, the badge shows your initials for the avatar or the default landscape for the background.
+
+The QR code encodes the public badge URL. For a deployed site behind a proxy, set SvelteKit’s `ORIGIN` environment variable to the public site URL. A QR code generated on `localhost` won’t reach your dev server from another device.
+
 ## How voting works
 
 - Anyone can see a published badge and its plus and minus totals. The public API also returns a distinct voter count. Voter identities and vote histories aren’t public.
@@ -27,7 +33,7 @@ The `reputation` database **schema** and its own migration history are isolated 
 
 Edit `prisma/schema.prisma`, then use `bun run db:migrate --name describe_your_change` to create and apply a migration in development. Run `bun run db:generate` after schema changes, or `bun run db:studio` to inspect the data. Use a disposable development database when experimenting with migrations; do not reset a shared database.
 
-Run `bun run check` for type checks and `bun run build` for a production build. Before exposing this local prototype publicly, add verified sign-in, abuse controls (including rate limits), and badge removal/reporting. A signed-in account is not proof of a unique person.
+Run `bun run format` to format the project with Oxfmt, `bun run check` for type checks, and `bun run build` for a production build. Before exposing this local prototype publicly, add verified sign-in, abuse controls (including rate limits), and badge removal/reporting. A signed-in account is not proof of a unique person.
 
 ## Badge API (v1)
 

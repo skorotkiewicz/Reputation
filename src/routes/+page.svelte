@@ -31,7 +31,7 @@
     </div>
     <div class="preview" role="group" aria-label="Example badge. Try a vote without saving it.">
       <div class="lanyard">
-        <Badge demo badge={{displayName: 'Alex Morgan', slug: 'alex'}} stats={{plus: 128, minus: 4}} />
+        <Badge demo qr={data.demoQr} badge={{displayName: 'Alex Morgan', slug: 'alex'}} stats={{plus: 128, minus: 4}} />
       </div>
       <svg class="rays" aria-hidden="true" viewBox="0 0 56 60" stroke="currentColor" stroke-linecap="round" stroke-width="4.5" fill="none">
         <path d="M50 25 43 3M32 36 7 19M23 52 3 53"/>

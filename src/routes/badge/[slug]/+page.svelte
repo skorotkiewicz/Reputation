@@ -8,7 +8,7 @@
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(location.origin + location.pathname);
+      await navigator.clipboard.writeText(data.qr.href);
       copyStatus = 'Link copied.';
     } catch {
       copyStatus = 'Copy the URL from your browser’s address bar.';
@@ -19,13 +19,13 @@
 <svelte:head><title>{data.badge.displayName} — Reputation</title></svelte:head>
 
 <section>
-  <Badge badge={data.badge} stats={data.stats} currentVote={data.currentVote} formId={data.voterAccount ? 'vote' : undefined} />
+  <Badge badge={data.badge} qr={data.qr} stats={data.stats} currentVote={data.currentVote} formId={data.voterAccount ? 'vote' : undefined} />
   {#if data.isOwner}
     <div class="actions">
       <button class="button primary" type="button" onclick={copyLink}><Icon name="link" /> Copy badge link</button>
       <a class="button" href="/account"><Icon name="edit" size={17} /> Edit badge</a>
     </div>
-    <p class="muted" aria-live="polite">{copyStatus || 'Share your link so others can vote.'}</p>
+    <p class="muted" aria-live="polite">{copyStatus || 'Share your link or QR code so others can vote.'}</p>
   {:else if data.voterAccount}
     <form method="POST" id="vote" use:enhance>
       <input type="hidden" name="voterAccount" value={data.voterAccount} />

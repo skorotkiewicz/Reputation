@@ -1,20 +1,28 @@
 <script>
   import Icon from './Icon.svelte';
   /** @type {{
-   * badge: {displayName: string, slug: string, bio?: string | null},
+   * badge: {displayName: string, slug: string, bio?: string | null, backgroundImageUrl?: string | null, avatarImageUrl?: string | null},
    * stats: {plus: number, minus: number}, demo?: boolean,
-   * currentVote?: string | null, formId?: string
+   * currentVote?: string | null, formId?: string, qr: {href: string, image: string}
    * }} */
-  let { badge, stats, demo = false, currentVote, formId } = $props();
+  let { badge, stats, demo = false, currentVote, formId, qr } = $props();
   let sampleVote = $state('');
+  let failedImage = $state('');
+  let backgroundImage = $derived(badge.backgroundImageUrl ?? '');
+  let failedAvatar = $state('');
+  let avatarImage = $derived(demo ? '/alex.webp' : (badge.avatarImageUrl ?? ''));
   let initials = $derived(badge.displayName.split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase());
 </script>
 
 <div class="card" class:demo>
-  <div class="landscape"></div>
+  <div class="landscape">
+    {#if backgroundImage && backgroundImage !== failedImage}
+      <img src={backgroundImage} alt="" decoding="async" referrerpolicy="no-referrer" onerror={() => { failedImage = backgroundImage; }} />
+    {/if}
+  </div>
   <div class="avatar">
-    {#if demo}
-      <img src="/alex.webp" alt="" />
+    {#if avatarImage && avatarImage !== failedAvatar}
+      <img src={avatarImage} alt="" decoding="async" referrerpolicy="no-referrer" onerror={(event) => { failedAvatar = event.currentTarget.getAttribute('src') ?? ''; }} />
     {:else}
       {initials}
     {/if}
@@ -46,9 +54,11 @@
       {/if}
     {/each}
   </div>
-  <div class="stamp" aria-hidden="true">
-    <img src="/mark.svg" width="26" height="26" alt="" />Reputation
-    <span class="barcode"></span>
+  <div class="stamp">
+    <span class="wordmark"><img src="/mark.svg" width="26" height="26" alt="" />Reputation</span>
+    <a class="qr" href={qr.href} aria-label={demo ? 'Open the Reputation homepage' : `Open ${badge.displayName}’s badge`}>
+      <img src={qr.image} width="88" height="88" alt="" />
+    </a>
   </div>
 </div>
 
@@ -65,8 +75,10 @@
   .demo {
     box-shadow: inset 0 -1px 3px #3535292b, 0 1px 1px #deddd7, 0 2px 1px #bcbcb5, 0 4px 4px #302c231f, 4px 13px 15px #38342616, 10px 24px 36px #302c231c;
   }
-  .landscape { background: url('/hills.webp') center / cover; border-radius: 19px 19px 7px 7px; aspect-ratio: 8 / 3; }
+  .landscape { background: url('/hills.webp') center / cover; border-radius: 19px 19px 7px 7px; aspect-ratio: 8 / 3; overflow: hidden; }
+  .landscape img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; }
   .avatar {
+    position: relative;
     display: grid;
     place-items: center;
     width: 92px;
@@ -80,7 +92,7 @@
     font-size: 2rem;
     letter-spacing: -.04em;
   }
-  .avatar img { width: 100%; border-radius: 50%; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
   h1, h2 { font-size: 1.72rem; letter-spacing: -.045em; margin-inline: 8px; }
   .handle { color: #686a68; font-size: 1rem; margin-top: 3px; }
   .bio { white-space: pre-wrap; margin: 15px 20px; }
@@ -123,10 +135,7 @@
     padding: 16px 0 10px;
     border-top: 2px dashed #e6e5df;
   }
-  .barcode {
-    height: 25px;
-    width: 35%;
-    margin-left: auto;
-    background: repeating-linear-gradient(90deg, #242522 0 2px, transparent 2px 4px, #242522 4px 5px, transparent 5px 7px, #242522 7px 10px, transparent 10px 11px, #242522 11px 12px, transparent 12px 15px, #242522 15px 16px, transparent 16px 17px, #242522 17px 19px, transparent 19px 21px);
-  }
+  .wordmark { display: inline-flex; align-items: center; gap: 5px; }
+  .qr { margin-left: auto; flex-shrink: 0; border-radius: 7px; }
+  .qr img { display: block; }
 </style>

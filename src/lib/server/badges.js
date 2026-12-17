@@ -5,7 +5,7 @@ import { parseVoteDay, utcDay } from './vote-day.js';
 export function findBadge(slug) {
   if (!/^[a-z0-9-]{3,30}$/.test(slug)) return null;
   return db().badge.findUnique({
-    where: { slug }, select: { id: true, ownerId: true, slug: true, displayName: true, bio: true },
+    where: { slug }, select: { id: true, ownerId: true, slug: true, displayName: true, bio: true, backgroundImageUrl: true, avatarImageUrl: true },
   });
 }
 
