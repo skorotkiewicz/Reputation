@@ -30,7 +30,7 @@ You’ll need Bun, Node.js LTS, and a running PostgreSQL server.
 ```sh
 bun install
 cp -n .env.example .env
-# Set DATABASE_URL in .env to your PostgreSQL connection URL. Keep ?schema=reputation.
+# Set DATABASE_URL (keep ?schema=reputation) and BETTER_AUTH_SECRET in .env.
 bun run db:deploy
 bun run db:generate
 bun run dev

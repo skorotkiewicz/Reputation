@@ -1,78 +1,41 @@
-import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import { getRequestEvent } from '$app/server';
+import { env } from '$env/dynamic/private';
+import { betterAuth } from 'better-auth';
+import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { sveltekitCookies } from 'better-auth/svelte-kit';
 import { db } from './db.js';
+import { socialProviders } from './social-providers.js';
 
-const sessionCookie = 'reputation_session';
-const sessionTtl = 30 * 24 * 60 * 60;
-const tokenFormat = /^[a-f0-9]{64}$/;
-const dummyHash = `${'0'.repeat(32)}:${'0'.repeat(128)}`;
-
-/** @param {string} password @param {string} salt */
-function deriveKey(password, salt) {
-  /** @type {Promise<Buffer>} */
-  const key = new Promise((resolve, reject) => {
-    scrypt(password, salt, 64, (err, derived) => (err ? reject(err) : resolve(derived)));
-  });
-  return key;
-}
-
-/** @param {string} password */
-export async function hashPassword(password) {
-  const salt = randomBytes(16).toString('hex');
-  return `${salt}:${(await deriveKey(password, salt)).toString('hex')}`;
-}
-
-/** @param {string} password @param {string | undefined} storedHash */
-export async function verifyPassword(password, storedHash) {
-  const [salt, hex] = (storedHash ?? dummyHash).split(':');
-  const expected = Buffer.from(hex, 'hex');
-  const actual = await deriveKey(password, salt);
-  return timingSafeEqual(expected, actual) && !!storedHash;
-}
-
-/** @param {string} token */
-function hashToken(token) {
-  return createHash('sha256').update(token).digest('hex');
-}
-
-/** @param {import('@sveltejs/kit').Cookies} cookies */
-export async function readSession(cookies) {
-  const token = cookies.get(sessionCookie);
-  if (!token || !tokenFormat.test(token)) return null;
-  const session = await db().session.findUnique({
-    where: { tokenHash: hashToken(token) },
-    select: { expiresAt: true, user: { select: { id: true } } },
-  });
-  if (!session || session.expiresAt <= new Date()) {
-    cookies.delete(sessionCookie, { path: '/' });
-    return null;
+function createAuth() {
+  const secret = env.BETTER_AUTH_SECRET;
+  const baseURL = env.BETTER_AUTH_URL;
+  if (!secret || secret.length < 32) {
+    throw new Error('Set BETTER_AUTH_SECRET to a random secret of at least 32 characters.');
   }
-  return session.user;
-}
+  if (!baseURL) throw new Error('Set BETTER_AUTH_URL to the site origin. See .env.example.');
 
-/** @param {import('@sveltejs/kit').RequestEvent} event @param {string} userId */
-export async function startSession({ cookies, url }, userId) {
-  const token = randomBytes(32).toString('hex');
-  await db().session.create({
-    data: {
-      tokenHash: hashToken(token),
-      userId,
-      expiresAt: new Date(Date.now() + sessionTtl * 1000),
+  return betterAuth({
+    secret,
+    baseURL,
+    socialProviders: socialProviders(),
+    // Only link accounts automatically when both sides have verified the same email.
+    account: { accountLinking: { enabled: true }, encryptOAuthTokens: true },
+    onAPIError: { errorURL: new URL('/sign-in?oauthError=1', baseURL).href },
+    database: prismaAdapter(db(), { provider: 'postgresql', transaction: true }),
+    advanced: { database: { generateId: 'uuid' } },
+    session: { modelName: 'authSession', expiresIn: 30 * 24 * 60 * 60 },
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 12,
+      maxPasswordLength: 128,
     },
-  });
-  cookies.set(sessionCookie, token, {
-    path: '/',
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: url.protocol === 'https:',
-    maxAge: sessionTtl,
+    plugins: [sveltekitCookies(getRequestEvent)],
   });
 }
 
-/** @param {import('@sveltejs/kit').Cookies} cookies */
-export async function endSession(cookies) {
-  const token = cookies.get(sessionCookie);
-  if (token && tokenFormat.test(token)) {
-    await db().session.deleteMany({ where: { tokenHash: hashToken(token) } });
-  }
-  cookies.delete(sessionCookie, { path: '/' });
+/** @type {ReturnType<typeof createAuth> | undefined} */
+let auth;
+
+export function getAuth() {
+  return (auth ??= createAuth());
 }

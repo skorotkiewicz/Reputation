@@ -72,6 +72,22 @@
       <Icon name="arrow" />
     </button>
   </form>
+  {#if data.google || data.github}
+    <div class="social">
+      <p class="muted">Or continue with</p>
+      <form method="POST" action={`?/social${next ? `&${next}` : ''}`}>
+        {#if data.google}
+          <button class="button" type="submit" name="provider" value="google">Google</button>
+        {/if}
+        {#if data.github}
+          <button class="button" type="submit" name="provider" value="github">GitHub</button>
+        {/if}
+      </form>
+    </div>
+  {/if}
+  {#if data.oauthError}<p class="notice" role="alert">
+      Couldn’t sign in with that provider. Try again or use email and password.
+    </p>{/if}
   <p class="muted">
     {register ? 'Already registered?' : 'New here?'}
     <a href={`/sign-in${alternate ? `?${alternate}` : ''}`}>
@@ -97,6 +113,18 @@
   }
   .stack + p {
     font-size: 0.94rem;
+  }
+  .social {
+    margin-block: 1.4rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+  .social form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 0.6rem;
   }
   a {
     font-weight: 650;

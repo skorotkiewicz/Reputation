@@ -9,14 +9,18 @@ datasource db {
 }
 
 model User {
-  id           String        @id @default(uuid()) @db.Uuid
-  email        String        @unique @db.VarChar(254)
-  passwordHash String
-  badge        Badge?
-  votes        Vote[]
-  sessions     Session[]
-  deviceTokens DeviceToken[]
-  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  id            String        @id @default(uuid()) @db.Uuid
+  email         String        @unique @db.VarChar(254)
+  name          String
+  emailVerified Boolean       @default(false)
+  image         String?
+  badge         Badge?
+  votes         Vote[]
+  sessions      AuthSession[]
+  accounts      Account[]
+  deviceTokens  DeviceToken[]
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
 
   @@schema("reputation")
 }
@@ -59,14 +63,52 @@ model Vote {
   @@schema("reputation")
 }
 
-model Session {
-  tokenHash String   @id @db.Char(64)
+model AuthSession {
+  id        String   @id @default(uuid()) @db.Uuid
+  token     String   @unique
   userId    String   @db.Uuid
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
   @@index([userId])
   @@index([expiresAt])
+  @@schema("reputation")
+}
+
+model Account {
+  id                    String    @id @default(uuid()) @db.Uuid
+  accountId             String
+  providerId            String
+  userId                String    @db.Uuid
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@schema("reputation")
+}
+
+model Verification {
+  id         String   @id @default(uuid()) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
   @@schema("reputation")
 }
 

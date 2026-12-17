@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { endSession, hashPassword, startSession, verifyPassword } from '$lib/server/auth';
-import { db } from '$lib/server/db';
+import { getAuth } from '$lib/server/auth';
+import { isSocialProviderEnabled } from '$lib/server/social-providers';
+import { APIError } from 'better-auth/api';
 
 /** @param {URL} url */
 function returnTo(url) {
@@ -15,6 +16,9 @@ export function load({ locals, url }) {
   return {
     register: url.searchParams.get('mode') === 'register',
     next: url.searchParams.get('next') ? returnTo(url) : null,
+    google: isSocialProviderEnabled('google'),
+    github: isSocialProviderEnabled('github'),
+    oauthError: url.searchParams.has('oauthError'),
   };
 }
 
@@ -32,37 +36,33 @@ async function authenticate(event, register) {
     return fail(400, { message: 'Use a password between 12 and 128 characters.', email, register });
   }
 
-  let user;
-  if (register) {
-    if (data.get('passwordConfirmation') !== password) {
-      return fail(400, { message: 'Passwords do not match.', email, register });
+  if (register && data.get('passwordConfirmation') !== password) {
+    return fail(400, { message: 'Passwords do not match.', email, register });
+  }
+
+  try {
+    const auth = getAuth();
+    const headers = event.request.headers;
+    if (register) {
+      await auth.api.signUpEmail({ body: { email, password, name: 'Reputation user' }, headers });
+    } else {
+      await auth.api.signInEmail({ body: { email, password }, headers });
     }
-    try {
-      user = await db().user.create({
-        data: { email, passwordHash: await hashPassword(password) },
-        select: { id: true },
-      });
-    } catch (error) {
-      if (error && typeof error === 'object' && 'code' in error && error.code === 'P2002') {
+  } catch (error) {
+    if (error instanceof APIError) {
+      if (register && error.body?.code === 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL') {
         return fail(409, {
           message: 'That email is already registered. Try signing in.',
           email,
           register,
         });
       }
-      throw error;
+      if (!register && error.body?.code === 'INVALID_EMAIL_OR_PASSWORD') {
+        return fail(400, { message: 'Email or password is incorrect.', email, register });
+      }
     }
-  } else {
-    user = await db().user.findUnique({
-      where: { email },
-      select: { id: true, passwordHash: true },
-    });
-    const valid = await verifyPassword(password, user?.passwordHash);
-    if (!valid || !user)
-      return fail(400, { message: 'Email or password is incorrect.', email, register });
+    throw error;
   }
-  await endSession(event.cookies);
-  await startSession(event, user.id);
   redirect(303, returnTo(event.url));
 }
 
@@ -70,4 +70,28 @@ async function authenticate(event, register) {
 export const actions = {
   login: (event) => authenticate(event, false),
   register: (event) => authenticate(event, true),
+  social: async (event) => {
+    if (event.locals.user) redirect(303, returnTo(event.url));
+    const fields = await event.request.formData();
+    const provider = fields.get('provider');
+    if (provider !== 'google' && provider !== 'github')
+      return fail(400, { message: 'Unknown sign-in provider.' });
+    if (!isSocialProviderEnabled(provider))
+      return fail(400, { message: 'That sign-in provider is not configured.' });
+
+    const callbackURL = returnTo(event.url);
+    const errorCallbackURL = `/sign-in?${new URLSearchParams({ oauthError: '1', next: callbackURL })}`;
+    try {
+      const result = await getAuth().api.signInSocial({
+        body: { provider, callbackURL, errorCallbackURL, disableRedirect: true },
+        headers: event.request.headers,
+      });
+      if (!result.url) return fail(400, { message: 'Could not start sign-in. Please try again.' });
+      redirect(303, result.url);
+    } catch (error) {
+      if (error instanceof APIError)
+        return fail(400, { message: 'Could not start sign-in. Please try again.' });
+      throw error;
+    }
+  },
 };
