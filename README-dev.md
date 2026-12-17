@@ -40,6 +40,8 @@ Register these redirect URLs with the corresponding OAuth provider, replacing th
 
 For local testing, use `http://localhost:5173` as the origin and configure the provider to allow that callback. Automatic linking requires the same email to be verified on both accounts. If you registered with email and password and your Reputation email isn’t verified yet, sign in with your password first, then use **Connect GitHub** or **Connect Google** under **Connected accounts** on `/account`. The provider must return the same verified email.
 
+On `/account`, you can see your private sign-in email, set or change a password, or disconnect Google or GitHub. Disconnecting is allowed only if another configured provider or a password remains. Setting a first password and disconnecting require a recent sign-in; changing a password requires the current password and signs out other sessions. With automatic linking enabled, signing in again with a disconnected provider can reconnect it if both accounts have verified the same email.
+
 **Existing deployments:** The Better Auth migration starts Reputation fresh. It deletes existing Reputation accounts, badges, votes, sessions, and API keys from the `reputation` schema. Other schemas aren’t touched. Back up the database, then run `bun run db:deploy` against the intended database before switching to the new app. Existing users will need to register again.
 
 ## Customize and share your badge

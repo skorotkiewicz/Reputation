@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { isUsableLogin, loginMethods } from '$lib/server/account-security';
 import { maxBadgeImageUrlLength, parseBadgeImageUrl } from '$lib/server/badge-image-url';
 import { db } from '$lib/server/db';
 import { isSocialProviderEnabled } from '$lib/server/social-providers';
@@ -12,11 +13,7 @@ function imageInputValue(value) {
 export async function load({ locals, url }) {
   if (!locals.user) redirect(303, '/sign-in');
   const userId = locals.user.id;
-  const enabled = [
-    { id: 'github', name: 'GitHub' },
-    { id: 'google', name: 'Google' },
-  ].filter(({ id }) => isSocialProviderEnabled(id));
-  const [badge, linked] = await Promise.all([
+  const [badge, methods] = await Promise.all([
     db().badge.findUnique({
       where: { ownerId: userId },
       select: {
@@ -27,23 +24,33 @@ export async function load({ locals, url }) {
         avatarImageUrl: true,
       },
     }),
-    enabled.length
-      ? db().account.findMany({
-          where: { userId, providerId: { in: enabled.map(({ id }) => id) } },
-          select: { providerId: true },
-        })
-      : [],
+    loginMethods(userId),
   ]);
-  const providers = enabled.map((provider) => ({
+  const providerStates = [
+    { id: 'github', name: 'GitHub' },
+    { id: 'google', name: 'Google' },
+  ].map((provider) => ({
     ...provider,
-    connected: linked.some(({ providerId }) => providerId === provider.id),
+    available: isSocialProviderEnabled(provider.id),
+    connected: methods.some(({ providerId }) => providerId === provider.id),
+    canDisconnect: methods.some(
+      ({ providerId }) => providerId !== provider.id && isUsableLogin(providerId),
+    ),
   }));
+  const providers = providerStates.filter(({ available, connected }) => available || connected);
   const requested = url.searchParams.get('connected');
+  const disconnected = url.searchParams.get('disconnected');
   return {
     badge,
+    email: locals.user.email,
+    hasPassword: methods.some(({ providerId }) => providerId === 'credential'),
+    passwordStatus: url.searchParams.get('password'),
     providers,
     connectedProvider:
       providers.find(({ id, connected }) => connected && id === requested)?.name ?? null,
+    disconnectedProvider:
+      providerStates.find(({ id, connected }) => !connected && id === disconnected)?.name ?? null,
+    disconnectError: url.searchParams.get('disconnectError'),
     connectionError: url.searchParams.has('connectError'),
   };
 }
