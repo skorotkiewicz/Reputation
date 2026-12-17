@@ -9,7 +9,7 @@ Requires Bun (package manager), a current Node.js LTS, and PostgreSQL. The examp
 ```sh
 bun install
 cp -n .env.example .env
-# Edit .env to set DATABASE_URL with your local PostgreSQL password.
+# Edit .env to set DATABASE_URL and BETTER_AUTH_SECRET (openssl rand -base64 32).
 bun run db:deploy
 bun run db:generate
 bun run dev
@@ -24,6 +24,12 @@ The `reputation` database **schema** and its own migration history are isolated 
 - Set `DATABASE_URL` in the Vercel environment for the deployment you’re targeting. It must point to a PostgreSQL host that Vercel can reach, include `?schema=reputation` (or `&schema=reputation` if other query parameters are present), and stay server-only. Do not prefix it with `PUBLIC_` or `VITE_`.
 - If the database uses a private CA and the app reports `self-signed certificate in certificate chain`, add a server-only `DATABASE_CA_CERT` environment variable in Vercel. Paste the provider’s full CA certificate PEM, including the `BEGIN CERTIFICATE` and `END CERTIFICATE` lines, and redeploy. The app uses that CA and still verifies the database hostname. With this variable set, the app’s TLS options take precedence over `sslmode` in `DATABASE_URL`; don’t include `sslrootcert`, `sslcert`, or `sslkey` in that URL.
 - Apply migrations separately with `bun run db:deploy`, using a migration connection for the hosted database. A successful build only generates Prisma Client; it does not apply migrations. `DATABASE_CA_CERT` configures the app’s Postgres driver, not the Prisma migration CLI; use your database provider’s Prisma migration connection instructions for CLI TLS.
+
+## Authentication
+
+Better Auth handles email/password registration and sessions. Google and GitHub sign-in are not enabled yet. Set `BETTER_AUTH_SECRET` to a persistent random secret (`openssl rand -base64 32`) and `BETTER_AUTH_URL` to the site origin, such as `http://localhost:5173` or your public HTTPS URL on Vercel. Use the same origin when opening the app in your browser. Keep the secret server-only.
+
+**Existing deployments:** The Better Auth migration starts Reputation fresh. It deletes existing Reputation accounts, badges, votes, sessions, and API keys from the `reputation` schema. Other schemas aren’t touched. Back up the database, then run `bun run db:deploy` against the intended database before switching to the new app. Existing users will need to register again.
 
 ## Customize and share your badge
 
