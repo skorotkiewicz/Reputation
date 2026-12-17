@@ -17,6 +17,8 @@
     <label>
       Display name <input
         name="displayName"
+        autocomplete="off"
+        data-lpignore="true"
         placeholder="Alex Morgan"
         maxlength="60"
         value={form?.displayName ?? data.badge?.displayName ?? ''}
