@@ -87,4 +87,50 @@
       <Icon name="arrow" />
     </button>
   </form>
+  {#if data.providers.length}
+    <div class="vote-area connected-accounts" id="connected-accounts">
+      <h2>Connected accounts</h2>
+      <p class="muted">
+        Connect a provider with the same verified email to sign in to this account.
+      </p>
+      {#if data.connectedProvider}
+        <p role="status">{data.connectedProvider} connected. You can now use it to sign in.</p>
+      {:else if data.connectionError}
+        <p class="notice" role="alert">
+          Couldn’t connect the provider. Check that it uses the same verified email and isn’t
+          already connected to another account.
+        </p>
+      {/if}
+      <ul class="history">
+        {#each data.providers as provider (provider.id)}
+          <li>
+            <span>{provider.name}</span>
+            {#if provider.connected}
+              <strong>Connected</strong>
+            {:else}
+              <form method="POST" action="/account/connect">
+                <button class="button" type="submit" name="provider" value={provider.id}>
+                  Connect {provider.name}
+                </button>
+              </form>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+    </div>
+  {/if}
 </section>
+
+<style>
+  .connected-accounts li {
+    align-items: center;
+  }
+  .connected-accounts strong {
+    color: var(--green);
+  }
+  .connected-accounts .button {
+    min-height: 36px;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.9rem;
+  }
+</style>

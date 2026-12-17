@@ -38,7 +38,7 @@ Register these redirect URLs with the corresponding OAuth provider, replacing th
 - Google authorized redirect URI: `https://your-site.example/api/auth/callback/google`
 - GitHub authorization callback URL: `https://your-site.example/api/auth/callback/github`
 
-For local testing, use `http://localhost:5173` as the origin and configure the provider to allow that callback. OAuth does not automatically link accounts by matching email. If you already registered with email and password, keep signing in that way.
+For local testing, use `http://localhost:5173` as the origin and configure the provider to allow that callback. Automatic linking requires the same email to be verified on both accounts. If you registered with email and password and your Reputation email isn’t verified yet, sign in with your password first, then use **Connect GitHub** or **Connect Google** under **Connected accounts** on `/account`. The provider must return the same verified email.
 
 **Existing deployments:** The Better Auth migration starts Reputation fresh. It deletes existing Reputation accounts, badges, votes, sessions, and API keys from the `reputation` schema. Other schemas aren’t touched. Back up the database, then run `bun run db:deploy` against the intended database before switching to the new app. Existing users will need to register again.
 

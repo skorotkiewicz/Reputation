@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { maxBadgeImageUrlLength, parseBadgeImageUrl } from '$lib/server/badge-image-url';
 import { db } from '$lib/server/db';
+import { isSocialProviderEnabled } from '$lib/server/social-providers';
 
 /** @param {FormDataEntryValue | null} value */
 function imageInputValue(value) {
@@ -8,19 +9,43 @@ function imageInputValue(value) {
 }
 
 /** @type {import('./$types').PageServerLoad} */
-export async function load({ locals }) {
+export async function load({ locals, url }) {
   if (!locals.user) redirect(303, '/sign-in');
-  const badge = await db().badge.findUnique({
-    where: { ownerId: locals.user.id },
-    select: {
-      slug: true,
-      displayName: true,
-      bio: true,
-      backgroundImageUrl: true,
-      avatarImageUrl: true,
-    },
-  });
-  return { badge };
+  const userId = locals.user.id;
+  const enabled = [
+    { id: 'github', name: 'GitHub' },
+    { id: 'google', name: 'Google' },
+  ].filter(({ id }) => isSocialProviderEnabled(id));
+  const [badge, linked] = await Promise.all([
+    db().badge.findUnique({
+      where: { ownerId: userId },
+      select: {
+        slug: true,
+        displayName: true,
+        bio: true,
+        backgroundImageUrl: true,
+        avatarImageUrl: true,
+      },
+    }),
+    enabled.length
+      ? db().account.findMany({
+          where: { userId, providerId: { in: enabled.map(({ id }) => id) } },
+          select: { providerId: true },
+        })
+      : [],
+  ]);
+  const providers = enabled.map((provider) => ({
+    ...provider,
+    connected: linked.some(({ providerId }) => providerId === provider.id),
+  }));
+  const requested = url.searchParams.get('connected');
+  return {
+    badge,
+    providers,
+    connectedProvider:
+      providers.find(({ id, connected }) => connected && id === requested)?.name ?? null,
+    connectionError: url.searchParams.has('connectError'),
+  };
 }
 
 /** @type {import('./$types').Actions} */
