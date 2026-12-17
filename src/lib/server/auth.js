@@ -53,10 +53,18 @@ export async function readSession(cookies) {
 export async function startSession({ cookies, url }, userId) {
   const token = randomBytes(32).toString('hex');
   await db().session.create({
-    data: { tokenHash: hashToken(token), userId, expiresAt: new Date(Date.now() + sessionTtl * 1000) },
+    data: {
+      tokenHash: hashToken(token),
+      userId,
+      expiresAt: new Date(Date.now() + sessionTtl * 1000),
+    },
   });
   cookies.set(sessionCookie, token, {
-    path: '/', httpOnly: true, sameSite: 'lax', secure: url.protocol === 'https:', maxAge: sessionTtl,
+    path: '/',
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: url.protocol === 'https:',
+    maxAge: sessionTtl,
   });
 }
 

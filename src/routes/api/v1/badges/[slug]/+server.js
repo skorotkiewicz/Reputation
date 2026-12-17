@@ -8,7 +8,9 @@ export async function GET({ params }) {
   if (!badge) return apiError(404, 'badge_not_found', 'Badge not found.');
   const { id, slug, displayName, bio } = badge;
   return apiJson({
-    slug, displayName, bio,
+    slug,
+    displayName,
+    bio,
     stats: await badgeStats(id),
     votingDay: utcDay().toISOString().slice(0, 10),
   });

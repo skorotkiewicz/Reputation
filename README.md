@@ -39,10 +39,10 @@ Run `bun run format` to format the project with Oxfmt, `bun run check` for type 
 
 Any signed-in user can create a named key under **API keys** (`/account/api-keys`), even without a badge. Copy it when it’s created; only a hash is stored. Keys can only vote as their account. New keys expire after 90 days by default; check **Never expires** when creating a key to opt out. All keys can be revoked at any time, including non-expiring keys for lost devices. Use HTTPS for any deployed API, and keep keys out of URLs, logs, and client-side bundles.
 
-| Method | Path | Access |
-| --- | --- | --- |
-| `GET` | `/api/v1/badges/:slug` | Public: returns badge details, totals (`plus`, `minus`, `people`), and the current UTC `votingDay`. |
-| `PUT` | `/api/v1/badges/:slug/vote` | Bearer key: set today’s vote with JSON `{"day":"YYYY-MM-DD","direction":"plus"}` (or `"minus"`). Both fields are required. |
+| Method | Path                        | Access                                                                                                                     |
+| ------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/api/v1/badges/:slug`      | Public: returns badge details, totals (`plus`, `minus`, `people`), and the current UTC `votingDay`.                        |
+| `PUT`  | `/api/v1/badges/:slug/vote` | Bearer key: set today’s vote with JSON `{"day":"YYYY-MM-DD","direction":"plus"}` (or `"minus"`). Both fields are required. |
 
 ### Required UTC voting day
 

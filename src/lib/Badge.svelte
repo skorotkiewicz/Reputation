@@ -11,18 +11,41 @@
   let backgroundImage = $derived(badge.backgroundImageUrl ?? '');
   let failedAvatar = $state('');
   let avatarImage = $derived(demo ? '/alex.webp' : (badge.avatarImageUrl ?? ''));
-  let initials = $derived(badge.displayName.split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase());
+  let initials = $derived(
+    badge.displayName
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => Array.from(word)[0])
+      .join('')
+      .toUpperCase(),
+  );
 </script>
 
 <div class="card" class:demo>
   <div class="landscape">
     {#if backgroundImage && backgroundImage !== failedImage}
-      <img src={backgroundImage} alt="" decoding="async" referrerpolicy="no-referrer" onerror={() => { failedImage = backgroundImage; }} />
+      <img
+        src={backgroundImage}
+        alt=""
+        decoding="async"
+        referrerpolicy="no-referrer"
+        onerror={() => {
+          failedImage = backgroundImage;
+        }}
+      />
     {/if}
   </div>
   <div class="avatar">
     {#if avatarImage && avatarImage !== failedAvatar}
-      <img src={avatarImage} alt="" decoding="async" referrerpolicy="no-referrer" onerror={(event) => { failedAvatar = event.currentTarget.getAttribute('src') ?? ''; }} />
+      <img
+        src={avatarImage}
+        alt=""
+        decoding="async"
+        referrerpolicy="no-referrer"
+        onerror={(event) => {
+          failedAvatar = event.currentTarget.getAttribute('src') ?? '';
+        }}
+      />
     {:else}
       {initials}
     {/if}
@@ -41,22 +64,40 @@
       {@const count = (positive ? stats.plus : stats.minus) + (demo && selected ? 1 : 0)}
       {@const label = positive ? 'plus' : 'minus'}
       {#snippet total()}
-        <span class="sign"><Icon name={positive ? 'plus' : 'minus'} size={18}/></span>{count.toLocaleString('en-US')}
+        <span class="sign"><Icon name={positive ? 'plus' : 'minus'} size={18} /></span>
+        {count.toLocaleString('en-US')}
       {/snippet}
       {#if demo || formId}
-        <button class="score" class:positive type={demo ? 'button' : 'submit'} name="intent" value={direction}
-          form={formId} aria-pressed={selected} aria-label={`${demo ? 'Preview' : 'Vote'} ${label}, ${count} votes`}
-          onclick={demo ? () => sampleVote = direction : undefined}>
+        <button
+          class="score"
+          class:positive
+          type={demo ? 'button' : 'submit'}
+          name="intent"
+          value={direction}
+          form={formId}
+          aria-pressed={selected}
+          aria-label={`${demo ? 'Preview' : 'Vote'} ${label}, ${count} votes`}
+          onclick={demo ? () => (sampleVote = direction) : undefined}
+        >
           {@render total()}
         </button>
       {:else}
-        <span class="score" class:positive role="img" aria-label={`${count} ${label} votes`}>{@render total()}</span>
+        <span class="score" class:positive role="img" aria-label={`${count} ${label} votes`}>
+          {@render total()}
+        </span>
       {/if}
     {/each}
   </div>
   <div class="stamp">
-    <span class="wordmark"><img src="/mark.svg" width="26" height="26" alt="" />Reputation</span>
-    <a class="qr" href={qr.href} aria-label={demo ? 'Open the Reputation homepage' : `Open ${badge.displayName}’s badge`}>
+    <span class="wordmark">
+      <img src="/mark.svg" width="26" height="26" alt="" />
+      Reputation
+    </span>
+    <a
+      class="qr"
+      href={qr.href}
+      aria-label={demo ? 'Open the Reputation homepage' : `Open ${badge.displayName}’s badge`}
+    >
       <img src={qr.image} width="88" height="88" alt="" />
     </a>
   </div>
@@ -70,13 +111,34 @@
     background: white;
     text-align: center;
     overflow-wrap: anywhere;
-    box-shadow: 0 0 0 1px #23211410, inset 0 -2px 1px #0000000a, 0 3px 4px #322c1514, 0 15px 32px #322c1514;
+    box-shadow:
+      0 0 0 1px #23211410,
+      inset 0 -2px 1px #0000000a,
+      0 3px 4px #322c1514,
+      0 15px 32px #322c1514;
   }
   .demo {
-    box-shadow: inset 0 -1px 3px #3535292b, 0 1px 1px #deddd7, 0 2px 1px #bcbcb5, 0 4px 4px #302c231f, 4px 13px 15px #38342616, 10px 24px 36px #302c231c;
+    box-shadow:
+      inset 0 -1px 3px #3535292b,
+      0 1px 1px #deddd7,
+      0 2px 1px #bcbcb5,
+      0 4px 4px #302c231f,
+      4px 13px 15px #38342616,
+      10px 24px 36px #302c231c;
   }
-  .landscape { background: url('/hills.webp') center / cover; border-radius: 19px 19px 7px 7px; aspect-ratio: 8 / 3; overflow: hidden; }
-  .landscape img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; }
+  .landscape {
+    background: url('/hills.webp') center / cover;
+    border-radius: 19px 19px 7px 7px;
+    aspect-ratio: 8 / 3;
+    overflow: hidden;
+  }
+  .landscape img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    color: transparent;
+  }
   .avatar {
     position: relative;
     display: grid;
@@ -90,13 +152,34 @@
     color: #134828;
     font-weight: 750;
     font-size: 2rem;
-    letter-spacing: -.04em;
+    letter-spacing: -0.04em;
   }
-  .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-  h1, h2 { font-size: 1.72rem; letter-spacing: -.045em; margin-inline: 8px; }
-  .handle { color: #686a68; font-size: 1rem; margin-top: 3px; }
-  .bio { white-space: pre-wrap; margin: 15px 20px; }
-  .scores { display: flex; gap: 12px; margin: 22px 18px; }
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+  h1,
+  h2 {
+    font-size: 1.72rem;
+    letter-spacing: -0.045em;
+    margin-inline: 8px;
+  }
+  .handle {
+    color: #686a68;
+    font-size: 1rem;
+    margin-top: 3px;
+  }
+  .bio {
+    white-space: pre-wrap;
+    margin: 15px 20px;
+  }
+  .scores {
+    display: flex;
+    gap: 12px;
+    margin: 22px 18px;
+  }
   .score {
     --color: #d8453c;
     --tint: #fff0ee;
@@ -112,30 +195,72 @@
     border: 1.5px solid var(--edge);
     border-radius: 15px;
     font-size: 1.65rem;
-    letter-spacing: -.04em;
+    letter-spacing: -0.04em;
     line-height: 1.35;
     font-weight: 750;
   }
-  .positive { --color: #04834a; --tint: #e4f8e9; --edge: #afe9c3; }
-  .sign { flex-shrink: 0; display: grid; place-items: center; background: var(--color); color: white; border-radius: 50%; width: 24px; height: 24px; }
-  .sign :global(svg) { stroke-width: 3.2px; }
-  button.score { transition: transform .18s, box-shadow .18s; }
-  button:hover { transform: translateY(-2px); box-shadow: 0 2px 0 var(--edge); border-color: var(--color); }
-  button:active { transform: translateY(1px); }
-  button[aria-pressed='true'] { background: var(--color); color: white; border-color: transparent; }
-  button[aria-pressed='true'] .sign { color: var(--color); background: white; }
+  .positive {
+    --color: #04834a;
+    --tint: #e4f8e9;
+    --edge: #afe9c3;
+  }
+  .sign {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: var(--color);
+    color: white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+  }
+  .sign :global(svg) {
+    stroke-width: 3.2px;
+  }
+  button.score {
+    transition:
+      transform 0.18s,
+      box-shadow 0.18s;
+  }
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 0 var(--edge);
+    border-color: var(--color);
+  }
+  button:active {
+    transform: translateY(1px);
+  }
+  button[aria-pressed='true'] {
+    background: var(--color);
+    color: white;
+    border-color: transparent;
+  }
+  button[aria-pressed='true'] .sign {
+    color: var(--color);
+    background: white;
+  }
   .stamp {
     display: flex;
     align-items: center;
     gap: 5px;
     font-size: 1rem;
-    letter-spacing: -.05em;
+    letter-spacing: -0.05em;
     font-weight: 800;
     margin: 0 16px;
     padding: 16px 0 10px;
     border-top: 2px dashed #e6e5df;
   }
-  .wordmark { display: inline-flex; align-items: center; gap: 5px; }
-  .qr { margin-left: auto; flex-shrink: 0; border-radius: 7px; }
-  .qr img { display: block; }
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .qr {
+    margin-left: auto;
+    flex-shrink: 0;
+    border-radius: 7px;
+  }
+  .qr img {
+    display: block;
+  }
 </style>
