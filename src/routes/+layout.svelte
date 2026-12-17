@@ -9,6 +9,7 @@
   <nav aria-label="Account navigation">
     {#if data.signedIn}
       <a href="/account">My badge</a>
+      <a href="/account/api-keys">API keys</a>
       <form method="POST" action="/sign-out"><button class="text-button" type="submit">Sign out</button></form>
     {:else}
       <a href="/sign-in">Sign in</a>
