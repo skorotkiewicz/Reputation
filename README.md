@@ -21,7 +21,7 @@ The `reputation` database **schema** and its own migration history are isolated 
 
 - Anyone can see a published badge and its plus, minus, and distinct voter totals. Voter identities and vote histories aren’t public.
 - A signed-in account can vote once per badge per UTC calendar day, except on its own badge. The database enforces that rule with the composite key in `prisma/schema.prisma`.
-- You can change or withdraw today's vote. You can withdraw older votes, but not change or re-cast them.
+- You can switch today’s vote between plus and minus, but you can’t remove it. After midnight UTC it’s locked, and a new voting day starts.
 
 ## Prisma workflow
 
@@ -37,7 +37,6 @@ Any signed-in user can create a named key under **API keys** (`/account/api-keys
 | --- | --- | --- |
 | `GET` | `/api/v1/badges/:slug` | Public: returns badge details, totals (`plus`, `minus`, `people`), and the current UTC `votingDay`. |
 | `PUT` | `/api/v1/badges/:slug/vote` | Bearer key: set today's vote with JSON `{"day":"YYYY-MM-DD","direction":"plus"}` (or `"minus"`). |
-| `DELETE` | `/api/v1/badges/:slug/vote?day=YYYY-MM-DD` | Bearer key: withdraw a current or past vote. Returns `204` even if it was already gone. |
 
 Use the date from `GET` when voting. Repeating a vote doesn't stack, switching direction updates the same vote, and an out-of-date day returns `409` with the current `votingDay`. The website and API count votes against the same account and daily limit.
 

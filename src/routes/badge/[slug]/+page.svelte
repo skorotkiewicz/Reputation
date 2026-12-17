@@ -39,9 +39,8 @@
         <input type="hidden" name="day" value={data.today} />
         <button class="button plus" name="intent" value="PLUS" aria-pressed={data.currentVote === 'PLUS'}>+ Vote</button>
         <button class="button minus" name="intent" value="MINUS" aria-pressed={data.currentVote === 'MINUS'}>− Vote</button>
-        {#if data.currentVote}<button class="text-button" name="intent" value="withdraw">Undo today’s vote</button>{/if}
       </form>
-      <p class="muted">You can change your vote today. A new voting day starts at midnight UTC.</p>
+      <p class="muted">You can switch your vote until midnight UTC, but you can’t remove it. After midnight it’s locked.</p>
     {:else}
       <a class="button primary" href={`/sign-in?next=${encodeURIComponent(`/badge/${data.badge.slug}`)}`}>Sign in to vote</a>
     {/if}
@@ -52,11 +51,7 @@
         <ul class="history">
           {#each data.history as vote (vote.day)}
             <li>
-              <span><time datetime={vote.day}>{vote.day}</time> · {vote.direction === 'PLUS' ? '+' : '−'}</span>
-              <form method="POST" use:enhance>
-                <input type="hidden" name="day" value={vote.day} />
-                <button class="text-button" name="intent" value="withdraw" aria-label={`Withdraw vote from ${vote.day}`}>Withdraw</button>
-              </form>
+              <span><time datetime={vote.day}>{vote.day}</time> · {vote.direction === 'PLUS' ? 'Plus' : 'Minus'}</span>
             </li>
           {/each}
         </ul>
