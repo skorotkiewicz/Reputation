@@ -5,6 +5,7 @@ import { db } from '$lib/server/db';
 /** @param {URL} url */
 function returnTo(url) {
   const next = url.searchParams.get('next');
+  if (next === '/account/activity') return next;
   return next && /^\/badge\/[a-z0-9-]{3,30}$/.test(next) ? next : '/account';
 }
 

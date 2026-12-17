@@ -14,11 +14,13 @@
   <img src="/mark.svg" width="48" height="48" alt="" />
   <h1>{register ? 'Create an account' : 'Welcome back'}</h1>
   <p class="muted">
-    {data.next
-      ? 'Sign in or create an account to vote on this badge.'
-      : register
-        ? 'Get your badge and start voting.'
-        : 'Sign in to your Reputation account.'}
+    {data.next === '/account/activity'
+      ? 'Sign in to see your activity.'
+      : data.next
+        ? 'Sign in or create an account to vote on this badge.'
+        : register
+          ? 'Get your badge and start voting.'
+          : 'Sign in to your Reputation account.'}
   </p>
   <form
     method="POST"

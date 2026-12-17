@@ -36,6 +36,7 @@ The QR code encodes the public badge URL. For a deployed site behind a proxy, se
 - Anyone can see a published badge and its plus and minus totals. The public API also returns a distinct voter count. Voter identities and vote histories aren’t public.
 - A signed-in account can vote once per badge per UTC calendar day, except on its own badge. The database enforces that rule with the composite key in `prisma/schema.prisma`.
 - You can switch today’s vote between plus and minus, but you can’t remove it. After midnight UTC it’s locked, and a new voting day starts.
+- **My activity** is private. It shows votes you gave (with their badge links) and anonymous daily plus/minus totals for votes your badge received, 20 entries per page.
 
 ## Prisma workflow
 

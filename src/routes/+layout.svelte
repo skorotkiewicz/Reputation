@@ -31,7 +31,8 @@
         <a href="/#how-it-works">How it works</a>
         <a href="/#faq">FAQ</a>
         {#if data.signedIn}
-          <a class="account" href="/account/api-keys">API keys</a>
+          <a class="account" href="/account/activity">My activity</a>
+          <a href="/account/api-keys">API keys</a>
           <form method="POST" action="/sign-out">
             <button class="text-button" type="submit">Sign out</button>
           </form>
@@ -145,7 +146,7 @@
       gap: 1rem;
     }
   }
-  @media (max-width: 760px) {
+  @media (max-width: 820px) {
     .bar {
       min-height: 72px;
     }
