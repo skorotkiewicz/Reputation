@@ -36,19 +36,19 @@ Any signed-in user can create a named key under **API keys** (`/account/api-keys
 | Method | Path | Access |
 | --- | --- | --- |
 | `GET` | `/api/v1/badges/:slug` | Public: returns badge details, totals (`plus`, `minus`, `people`), and the current UTC `votingDay`. |
-| `PUT` | `/api/v1/badges/:slug/vote` | Bearer key: set today’s vote with JSON `{"direction":"plus"}` (or `"minus"`). Optional `day` pins the request to a specific UTC date. |
+| `PUT` | `/api/v1/badges/:slug/vote` | Bearer key: set today’s vote with JSON `{"day":"YYYY-MM-DD","direction":"plus"}` (or `"minus"`). Both fields are required. |
 
-If `day` is omitted, the server uses the current UTC day. When retrying a request automatically, include the `votingDay` returned by `GET` as `day` so a retry after midnight can’t cast a new vote. A date other than today returns `409` with the current `votingDay`. Repeating a vote on the same day doesn’t stack, and web and API votes share the same limit.
+Use the `votingDay` returned by `GET` as `day` so a retry after midnight can’t cast a new vote. A missing or malformed `day` returns `400`; a valid date other than today returns `409` with the current `votingDay`. Repeating a vote on the same day doesn’t stack, and web and API votes share the same limit.
 
 ```sh
 # Public: assumes someone has published a badge with the slug alice.
 curl http://localhost:5173/api/v1/badges/alice
 
-# Set REPUTATION_API_KEY to a key from your account:
+# Set REPUTATION_API_KEY and use the votingDay returned by GET:
 curl -X PUT http://localhost:5173/api/v1/badges/alice/vote \
   -H "Authorization: Bearer $REPUTATION_API_KEY" \
   -H 'Content-Type: application/json' \
-  -d '{"direction":"plus"}'
+  -d '{"day":"YYYY-MM-DD","direction":"plus"}'
 ```
 
 A QR code or NFC tag on a physical badge can open its public page. A device carrying an API key acts as the account that paired it, not whoever presses its buttons. Never program a badge owner’s secret into a badge intended for other people to vote on that owner.
