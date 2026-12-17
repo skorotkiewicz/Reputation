@@ -13,6 +13,7 @@ export function parseBadgeImageUrl(value) {
   if (
     input.length > maxBadgeImageUrlLength ||
     !/^https:\/\//i.test(input) ||
+    // oxlint-disable-next-line no-control-regex -- Reject control characters that URL parsing can strip.
     /[\s\u0000-\u001f\u007f]/.test(input)
   ) {
     return undefined;

@@ -33,7 +33,7 @@ The QR code encodes the public badge URL. For a deployed site behind a proxy, se
 
 Edit `prisma/schema.prisma`, then use `bun run db:migrate --name describe_your_change` to create and apply a migration in development. Run `bun run db:generate` after schema changes, or `bun run db:studio` to inspect the data. Use a disposable development database when experimenting with migrations; do not reset a shared database.
 
-Run `bun run format` to format the project with Oxfmt, `bun run check` for type checks, and `bun run build` for a production build. Before exposing this local prototype publicly, add verified sign-in, abuse controls (including rate limits), and badge removal/reporting. A signed-in account is not proof of a unique person.
+Run `bun run format` to format with Oxfmt, `bun run lint` to lint with Oxlint, `bun run check` for Svelte and type checks, and `bun run build` for a production build. Before exposing this local prototype publicly, add verified sign-in, abuse controls (including rate limits), and badge removal/reporting. A signed-in account is not proof of a unique person.
 
 ## Badge API (v1)
 

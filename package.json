@@ -13,7 +13,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "format": "oxfmt --write ."
+    "format": "oxfmt --write .",
+    "lint": "oxlint ."
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
@@ -29,6 +30,7 @@
     "@types/node": "^24.0.0",
     "@types/qrcode": "1.5.6",
     "oxfmt": "0.79.0",
+    "oxlint": "1.98.0",
     "prisma": "7.10.1",
     "svelte": "^5.61.0",
     "svelte-check": "^4.7.3",
