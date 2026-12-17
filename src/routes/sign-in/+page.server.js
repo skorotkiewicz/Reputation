@@ -11,13 +11,18 @@ function returnTo(url) {
 /** @type {import('./$types').PageServerLoad} */
 export function load({ locals, url }) {
   if (locals.user) redirect(303, returnTo(url));
-  return { register: url.searchParams.get('mode') === 'register', next: url.searchParams.get('next') ? returnTo(url) : null };
+  return {
+    register: url.searchParams.get('mode') === 'register',
+    next: url.searchParams.get('next') ? returnTo(url) : null,
+  };
 }
 
 /** @param {import('@sveltejs/kit').RequestEvent} event @param {boolean} register */
 async function authenticate(event, register) {
   const data = await event.request.formData();
-  const email = String(data.get('email') ?? '').trim().toLowerCase();
+  const email = String(data.get('email') ?? '')
+    .trim()
+    .toLowerCase();
   const password = String(data.get('password') ?? '');
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return fail(400, { message: 'Enter a valid email address.', email, register });
@@ -33,18 +38,27 @@ async function authenticate(event, register) {
     }
     try {
       user = await db().user.create({
-        data: { email, passwordHash: await hashPassword(password) }, select: { id: true },
+        data: { email, passwordHash: await hashPassword(password) },
+        select: { id: true },
       });
     } catch (error) {
       if (error && typeof error === 'object' && 'code' in error && error.code === 'P2002') {
-        return fail(409, { message: 'That email is already registered. Try signing in.', email, register });
+        return fail(409, {
+          message: 'That email is already registered. Try signing in.',
+          email,
+          register,
+        });
       }
       throw error;
     }
   } else {
-    user = await db().user.findUnique({ where: { email }, select: { id: true, passwordHash: true } });
+    user = await db().user.findUnique({
+      where: { email },
+      select: { id: true, passwordHash: true },
+    });
     const valid = await verifyPassword(password, user?.passwordHash);
-    if (!valid || !user) return fail(400, { message: 'Email or password is incorrect.', email, register });
+    if (!valid || !user)
+      return fail(400, { message: 'Email or password is incorrect.', email, register });
   }
   await endSession(event.cookies);
   await startSession(event, user.id);

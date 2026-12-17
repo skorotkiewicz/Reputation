@@ -22,14 +22,16 @@ model User {
 }
 
 model Badge {
-  id          String   @id @default(uuid()) @db.Uuid
-  slug        String   @unique @db.VarChar(30)
-  displayName String   @db.VarChar(60)
-  bio         String   @default("") @db.VarChar(280)
-  ownerId     String   @unique @db.Uuid
-  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  votes       Vote[]
-  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  id                 String   @id @default(uuid()) @db.Uuid
+  slug               String   @unique @db.VarChar(30)
+  displayName        String   @db.VarChar(60)
+  bio                String   @default("") @db.VarChar(280)
+  backgroundImageUrl String?  @db.VarChar(2048)
+  avatarImageUrl     String?  @db.VarChar(2048)
+  ownerId            String   @unique @db.Uuid
+  owner              User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  votes              Vote[]
+  createdAt          DateTime @default(now()) @db.Timestamptz(3)
 
   @@schema("reputation")
 }

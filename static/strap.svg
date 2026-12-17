@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="86" height="320" viewBox="0 0 86 320">
+ <defs>
+  <linearGradient id="cloth">
+   <stop stop-color="#044124"/><stop offset=".04" stop-color="#0c8b49"/><stop offset=".11" stop-color="#0eaf5c"/><stop offset=".24" stop-color="#009a51"/><stop offset=".72" stop-color="#008546"/><stop offset=".93" stop-color="#047038"/><stop offset="1" stop-color="#04472e"/>
+  </linearGradient>
+  <linearGradient id="steel">
+   <stop stop-color="#575651"/><stop offset=".04" stop-color="#d4d1cb"/><stop offset=".08" stop-color="#838079"/><stop offset=".12" stop-color="white"/><stop offset=".22" stop-color="#e9e7e4"/><stop offset=".39" stop-color="#b5b4b1"/><stop offset=".68" stop-color="#f3f2ef"/><stop offset=".89" stop-color="#a19f96"/><stop offset=".94" stop-color="#5e5c54"/><stop offset=".98" stop-color="#dedad0"/><stop offset="1" stop-color="#76746f"/>
+  </linearGradient>
+  <linearGradient id="shine" x2=".18" y2="1">
+   <stop stop-color="#363532"/><stop offset=".14" stop-color="#fcfcfc"/><stop offset=".32" stop-color="#9c9b96"/><stop offset=".74" stop-color="#dddcd8"/><stop offset=".91" stop-color="white"/><stop offset="1" stop-color="#73726f"/>
+  </linearGradient>
+  <pattern id="weave" width="4" height="5" patternUnits="userSpaceOnUse">
+   <path d="M0 0v5M2 0v5" stroke="#002210" opacity=".55"/>
+   <path d="M0 2 2 0m0 5 2-2" stroke="#fff" opacity=".38"/>
+  </pattern>
+ </defs>
+ <rect x="11" y="-5" width="64" height="278" rx="4" fill="url(#cloth)"/>
+ <rect x="11" width="64" height="271" fill="url(#weave)"/>
+ <path stroke="#00341a" stroke-width="1.7" stroke-dasharray="4 1.5" opacity=".6" d="M16 0v267M70 0v267"/>
+ <path stroke="#c6ffad" stroke-width="1.1" stroke-dasharray="4 1.5" opacity=".45" d="M17 0v266M71 0v266"/>
+ <rect x="27" y="282" width="32" height="34" rx="6" fill="url(#steel)" stroke="#66645e"/>
+ <rect x="9" y="265" width="68" height="28" rx="5" fill="url(#steel)" stroke="#736f68"/>
+ <rect x="9" y="265" width="68" height="27" rx="5" fill="url(#shine)" opacity=".42"/>
+ <path stroke="white" opacity=".85" d="M12 267h62M12 291h62"/>
+ <path d="M11 268h64v4H11z" fill="url(#steel)"/>
+ <circle cx="43" cy="281" r="7" fill="url(#shine)" stroke="#908f89"/>
+ <circle cx="43" cy="281" r="4.7" fill="url(#steel)"/>
+ <rect x="22" y="303" width="42" height="12" rx="4" fill="url(#shine)" stroke="#918f89"/>
+</svg>

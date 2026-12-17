@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "printWidth": 100,
+  "tabWidth": 2,
+  "svelte": true,
+  "overrides": [
+    {
+      "files": ["**/*.svelte"],
+      "options": { "htmlWhitespaceSensitivity": "ignore" }
+    }
+  ],
+  "ignorePatterns": [".svelte-kit/", "build/", "src/lib/server/generated/", "static/"]
+}

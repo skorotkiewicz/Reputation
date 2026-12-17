@@ -6,14 +6,20 @@ import { findBadge, writeVote } from '$lib/server/badges';
 export async function PUT({ request, params: { slug } }) {
   const credential = await readApiKey(request);
   if (!credential) {
-    return apiJson({ error: 'unauthorized', message: 'Send a valid API key as a Bearer token.' }, 401, {
-      'www-authenticate': 'Bearer realm="Reputation API"',
-    });
+    return apiJson(
+      { error: 'unauthorized', message: 'Send a valid API key as a Bearer token.' },
+      401,
+      {
+        'www-authenticate': 'Bearer realm="Reputation API"',
+      },
+    );
   }
   const badge = await findBadge(slug);
   if (!badge) return apiError(404, 'badge_not_found', 'Badge not found.');
 
-  if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+  if (
+    request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json'
+  ) {
     return apiError(415, 'unsupported_media_type', 'Send the vote as application/json.');
   }
   const body = await request.json().catch(() => null);
@@ -27,7 +33,10 @@ export async function PUT({ request, params: { slug } }) {
   const direction = body.direction === 'plus' ? 'PLUS' : 'MINUS';
   const result = await writeVote(badge, credential.userId, direction, body.day);
   if (!result.ok) {
-    return apiJson({ error: result.code, message: result.message, votingDay: result.votingDay }, result.status);
+    return apiJson(
+      { error: result.code, message: result.message, votingDay: result.votingDay },
+      result.status,
+    );
   }
   return apiJson({ slug, day: result.votingDay, direction: body.direction });
 }
