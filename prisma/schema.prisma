@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/lib/server/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["reputation"]
+}
+
+model User {
+  id           String  @id @default(uuid()) @db.Uuid
+  email        String  @unique @db.VarChar(254)
+  passwordHash String
+  badge        Badge?
+  votes        Vote[]
+  sessions     Session[]
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  @@schema("reputation")
+}
+
+model Badge {
+  id          String   @id @default(uuid()) @db.Uuid
+  slug        String   @unique @db.VarChar(30)
+  displayName String   @db.VarChar(60)
+  bio         String   @default("") @db.VarChar(280)
+  ownerId     String   @unique @db.Uuid
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  votes       Vote[]
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@schema("reputation")
+}
+
+enum VoteDirection {
+  PLUS
+  MINUS
+
+  @@schema("reputation")
+}
+
+model Vote {
+  badgeId   String        @db.Uuid
+  voterId   String        @db.Uuid
+  // Calendar day in UTC, assigned by the server, not by the browser.
+  day       DateTime      @db.Date
+  direction VoteDirection
+  badge     Badge         @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+  voter     User          @relation(fields: [voterId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@id([badgeId, voterId, day])
+  @@index([voterId, day])
+  @@schema("reputation")
+}
+
+model Session {
+  tokenHash String   @id @db.Char(64)
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@schema("reputation")
+}

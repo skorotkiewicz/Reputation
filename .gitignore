@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local credentials and generated server code
+.env
+.env.*
+!.env.example
+.svelte-kit/
+build/
+/src/lib/server/generated/
