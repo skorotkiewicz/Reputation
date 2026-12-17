@@ -27,8 +27,9 @@ export async function badgeStats(badgeId) {
  * @param {string} voterId
  * @param {unknown} direction
  * @param {unknown} value
+ * @param {{ useTodayIfOmitted?: boolean }} [options]
  */
-export async function writeVote(badge, voterId, direction, value) {
+export async function writeVote(badge, voterId, direction, value, { useTodayIfOmitted = false } = {}) {
   const today = utcDay();
   const votingDay = today.toISOString().slice(0, 10);
   if (badge.ownerId === voterId) {
@@ -37,10 +38,11 @@ export async function writeVote(badge, voterId, direction, value) {
   if (direction !== 'PLUS' && direction !== 'MINUS') {
     return { ok: false, status: 400, code: 'invalid_direction', message: 'Choose a plus or minus vote.' };
   }
-  if (typeof value !== 'string' || !parseVoteDay(value)) {
+  const requestedDay = useTodayIfOmitted && value === undefined ? votingDay : value;
+  if (typeof requestedDay !== 'string' || !parseVoteDay(requestedDay)) {
     return { ok: false, status: 400, code: 'invalid_day', message: 'Send a valid UTC voting day (YYYY-MM-DD).' };
   }
-  if (value !== votingDay) {
+  if (requestedDay !== votingDay) {
     return { ok: false, status: 409, code: 'not_current_day', message: 'You can only cast or change a vote for today.', votingDay };
   }
   // The composite key makes retries and simultaneous taps share a single vote.

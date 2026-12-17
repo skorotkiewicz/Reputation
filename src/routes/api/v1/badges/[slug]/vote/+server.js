@@ -18,14 +18,14 @@ export async function PUT({ request, params: { slug } }) {
   }
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    return apiError(400, 'invalid_json', 'Send a JSON object with direction and day.');
+    return apiError(400, 'invalid_json', 'Send a JSON object with a direction and an optional day.');
   }
   if (body.direction !== 'plus' && body.direction !== 'minus') {
     return apiError(400, 'invalid_direction', 'Direction must be plus or minus.');
   }
 
   const direction = body.direction === 'plus' ? 'PLUS' : 'MINUS';
-  const result = await writeVote(badge, credential.userId, direction, body.day);
+  const result = await writeVote(badge, credential.userId, direction, body.day, { useTodayIfOmitted: true });
   if (!result.ok) {
     return apiJson({ error: result.code, message: result.message, votingDay: result.votingDay }, result.status);
   }
