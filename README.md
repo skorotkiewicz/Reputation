@@ -1,43 +1,30 @@
-# Svelte + Vite
+# Reputation
 
-This template should help get you started developing with Svelte in Vite.
+An opt-in, shareable +/− badge built with SvelteKit, Prisma and PostgreSQL. Your badge is public at `/badge/<name>`. Registration and sign-in use email and password locally; Prisma runs only on the server.
 
-## Recommended IDE Setup
+## Run locally
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
+Requires Bun (package manager), a current Node.js LTS, and PostgreSQL. The example uses PostgreSQL 17 on port 5432.
 
-## Need an official Svelte framework?
-
-Check out [SvelteKit](https://github.com/sveltejs/kit#readme), which is also powered by Vite. Deploy anywhere with its serverless-first approach and adapt to various platforms, with out of the box support for TypeScript, SCSS, and Less, and easily-added support for mdsvex, GraphQL, PostCSS, Tailwind CSS, and more.
-
-## Technical considerations
-
-**Why use this over SvelteKit?**
-
-- It brings its own routing solution which might not be preferable for some users.
-- It is first and foremost a framework that just happens to use Vite under the hood, not a Vite app.
-
-This template contains as little as possible to get started with Vite + Svelte, while taking into account the developer experience with regards to HMR and intellisense. It demonstrates capabilities on par with the other `create-vite` templates and is a good starting point for beginners dipping their toes into a Vite + Svelte project.
-
-Should you later need the extended capabilities and extensibility provided by SvelteKit, the template has been structured similarly to SvelteKit so that it is easy to migrate.
-
-**Why include `.vscode/extensions.json`?**
-
-Other templates indirectly recommend extensions via the README, but this file allows VS Code to prompt the user to install the recommended extension upon opening the project.
-
-**Why enable `checkJs` in the JS template?**
-
-It is likely that most cases of changing variable types in runtime are likely to be accidental, rather than deliberate. This provides advanced typechecking out of the box. Should you like to take advantage of the dynamically-typed nature of JavaScript, it is trivial to change the configuration.
-
-**Why is HMR not preserving my local component state?**
-
-HMR state preservation comes with a number of gotchas! It has been disabled by default in both `svelte-hmr` and `@sveltejs/vite-plugin-svelte` due to its often surprising behavior. You can read the details [here](https://github.com/sveltejs/svelte-hmr/tree/master/packages/svelte-hmr#preservation-of-local-state).
-
-If you have state that's important to retain within a component, consider creating an external store which would not be replaced by HMR.
-
-```js
-// store.js
-// An extremely simple external store
-import { writable } from 'svelte/store'
-export default writable(0)
+```sh
+bun install
+cp -n .env.example .env
+# Edit .env to set DATABASE_URL with your local PostgreSQL password.
+bun run db:deploy
+bun run db:generate
+bun run dev
 ```
+
+The `reputation` database **schema** and its own migration history are isolated from existing tables in `public`. Preserve `?schema=reputation` in `DATABASE_URL`; URL-encode special characters in the password. Never commit `.env`.
+
+## How voting works
+
+- Anyone can see a published badge and its plus, minus, and distinct voter totals. Voter identities and vote histories aren’t public.
+- A signed-in account can vote once per badge per UTC calendar day, except on its own badge. The database enforces that rule with the composite key in `prisma/schema.prisma`.
+- You can change or withdraw today's vote. You can withdraw older votes, but not change or re-cast them.
+
+## Prisma workflow
+
+Edit `prisma/schema.prisma`, then use `bun run db:migrate --name describe_your_change` to create and apply a migration in development. Run `bun run db:generate` after schema changes, or `bun run db:studio` to inspect the data. Use a disposable development database when experimenting with migrations; do not reset a shared database.
+
+Run `bun run check` for type checks and `bun run build` for a production build. Before exposing this local prototype publicly, add verified sign-in, abuse controls (including rate limits), and badge removal/reporting. A signed-in account is not proof of a unique person.
