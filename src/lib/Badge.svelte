@@ -1,7 +1,7 @@
 <script>
   import Icon from './Icon.svelte';
   /** @type {{
-   * badge: {displayName: string, slug: string, bio?: string | null, backgroundImageUrl?: string | null, avatarImageUrl?: string | null},
+   * badge: {displayName: string, slug: string, bio?: string | null, backgroundImageUrl?: string | null, avatarImageUrl?: string | null, verified?: boolean},
    * stats: {plus: number, minus: number}, demo?: boolean,
    * currentVote?: string | null, formId?: string, qr: {href: string, image: string}
    * }} */
@@ -53,7 +53,29 @@
   {#if demo}
     <h2>{badge.displayName}</h2>
   {:else}
-    <h1>{badge.displayName}</h1>
+    <h1>
+      {badge.displayName}
+      {#if badge.verified}
+        <span
+          class="verified"
+          role="img"
+          aria-label="Verified email"
+          title="Email verified through Google or GitHub"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M9 2.5a4 4 0 0 1 6 0 4 4 0 0 1 5 3.6 4 4 0 0 1 1.9 5.9 4 4 0 0 1-1.9 5.9 4 4 0 0 1-5 3.6 4 4 0 0 1-6 0 4 4 0 0 1-5-3.6A4 4 0 0 1 2.1 12 4 4 0 0 1 4 6.1a4 4 0 0 1 5-3.6Z" />
+            <path
+              d="m7.3 12.2 3.1 3.1 6.4-6.6"
+              fill="none"
+              stroke="white"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+      {/if}
+    </h1>
   {/if}
   <p class="handle">@{badge.slug}</p>
   {#if badge.bio}<p class="bio">{badge.bio}</p>{/if}
@@ -165,6 +187,17 @@
     font-size: 1.72rem;
     letter-spacing: -0.045em;
     margin-inline: 8px;
+  }
+  .verified {
+    display: inline-block;
+    width: 0.88em;
+    vertical-align: -0.1em;
+    color: var(--green);
+    filter: drop-shadow(0 1px 1px #005c3226);
+  }
+  .verified svg {
+    display: block;
+    width: 100%;
   }
   .handle {
     color: #686a68;

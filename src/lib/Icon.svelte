@@ -4,6 +4,7 @@
     northeast: 'M5 19 19 5M6 5h13v13',
     plus: 'M5 12h14M12 5v14',
     minus: 'M5 12h14',
+    check: 'm5 12 4 4L19 6',
     menu: 'M3 8h18M3 16h18',
     close: 'M5 5l14 14M19 5 5 19',
     link: 'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',

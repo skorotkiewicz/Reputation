@@ -2,9 +2,9 @@ import { db } from './db.js';
 import { parseVoteDay, utcDay } from './vote-day.js';
 
 /** @param {string} slug */
-export function findBadge(slug) {
+export async function findBadge(slug) {
   if (!/^[a-z0-9-]{3,30}$/.test(slug)) return null;
-  return db().badge.findUnique({
+  const record = await db().badge.findUnique({
     where: { slug },
     select: {
       id: true,
@@ -14,8 +14,17 @@ export function findBadge(slug) {
       bio: true,
       backgroundImageUrl: true,
       avatarImageUrl: true,
+      owner: {
+        select: {
+          emailVerified: true,
+          _count: { select: { accounts: { where: { providerId: { in: ['github', 'google'] } } } } },
+        },
+      },
     },
   });
+  if (!record) return null;
+  const { owner, ...badge } = record;
+  return { ...badge, verified: owner.emailVerified && owner._count.accounts > 0 };
 }
 
 /** @param {string} badgeId */
