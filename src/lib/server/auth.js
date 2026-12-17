@@ -4,6 +4,7 @@ import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { sveltekitCookies } from 'better-auth/svelte-kit';
 import { db } from './db.js';
+import { socialProviders } from './social-providers.js';
 
 function createAuth() {
   const secret = env.BETTER_AUTH_SECRET;
@@ -16,6 +17,10 @@ function createAuth() {
   return betterAuth({
     secret,
     baseURL,
+    socialProviders: socialProviders(),
+    // Password registrations are not email-verified; do not merge accounts by email.
+    account: { accountLinking: { enabled: false }, encryptOAuthTokens: true },
+    onAPIError: { errorURL: new URL('/sign-in?oauthError=1', baseURL).href },
     database: prismaAdapter(db(), { provider: 'postgresql', transaction: true }),
     advanced: { database: { generateId: 'uuid' } },
     session: { modelName: 'authSession', expiresIn: 30 * 24 * 60 * 60 },

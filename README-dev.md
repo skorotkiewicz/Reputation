@@ -27,7 +27,18 @@ The `reputation` database **schema** and its own migration history are isolated 
 
 ## Authentication
 
-Better Auth handles email/password registration and sessions. Google and GitHub sign-in are not enabled yet. Set `BETTER_AUTH_SECRET` to a persistent random secret (`openssl rand -base64 32`) and `BETTER_AUTH_URL` to the site origin, such as `http://localhost:5173` or your public HTTPS URL on Vercel. Use the same origin when opening the app in your browser. Keep the secret server-only.
+Better Auth handles email/password registration and sessions. Set `BETTER_AUTH_SECRET` to a persistent random secret (`openssl rand -base64 32`) and `BETTER_AUTH_URL` to the site origin, such as `http://localhost:5173` or your public HTTPS URL on Vercel. Use the same origin when opening the app in your browser. Keep the secret server-only.
+
+### Optional Google and GitHub sign-in
+
+Set both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for Google, or both `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` for GitHub. Each provider appears on the sign-in page only when both of its values are set. Keep secrets server-only and restart the local server or redeploy after changing them.
+
+Register these redirect URLs with the corresponding OAuth provider, replacing the example origin with your exact `BETTER_AUTH_URL` (no trailing slash):
+
+- Google authorized redirect URI: `https://your-site.example/api/auth/callback/google`
+- GitHub authorization callback URL: `https://your-site.example/api/auth/callback/github`
+
+For local testing, use `http://localhost:5173` as the origin and configure the provider to allow that callback. OAuth does not automatically link accounts by matching email. If you already registered with email and password, keep signing in that way.
 
 **Existing deployments:** The Better Auth migration starts Reputation fresh. It deletes existing Reputation accounts, badges, votes, sessions, and API keys from the `reputation` schema. Other schemas aren’t touched. Back up the database, then run `bun run db:deploy` against the intended database before switching to the new app. Existing users will need to register again.
 

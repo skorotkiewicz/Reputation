@@ -1,5 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { getAuth } from '$lib/server/auth';
+import { isSocialProviderEnabled } from '$lib/server/social-providers';
 import { APIError } from 'better-auth/api';
 
 /** @param {URL} url */
@@ -15,6 +16,9 @@ export function load({ locals, url }) {
   return {
     register: url.searchParams.get('mode') === 'register',
     next: url.searchParams.get('next') ? returnTo(url) : null,
+    google: isSocialProviderEnabled('google'),
+    github: isSocialProviderEnabled('github'),
+    oauthError: url.searchParams.has('oauthError'),
   };
 }
 
@@ -66,4 +70,28 @@ async function authenticate(event, register) {
 export const actions = {
   login: (event) => authenticate(event, false),
   register: (event) => authenticate(event, true),
+  social: async (event) => {
+    if (event.locals.user) redirect(303, returnTo(event.url));
+    const fields = await event.request.formData();
+    const provider = fields.get('provider');
+    if (provider !== 'google' && provider !== 'github')
+      return fail(400, { message: 'Unknown sign-in provider.' });
+    if (!isSocialProviderEnabled(provider))
+      return fail(400, { message: 'That sign-in provider is not configured.' });
+
+    const callbackURL = returnTo(event.url);
+    const errorCallbackURL = `/sign-in?${new URLSearchParams({ oauthError: '1', next: callbackURL })}`;
+    try {
+      const result = await getAuth().api.signInSocial({
+        body: { provider, callbackURL, errorCallbackURL, disableRedirect: true },
+        headers: event.request.headers,
+      });
+      if (!result.url) return fail(400, { message: 'Could not start sign-in. Please try again.' });
+      redirect(303, result.url);
+    } catch (error) {
+      if (error instanceof APIError)
+        return fail(400, { message: 'Could not start sign-in. Please try again.' });
+      throw error;
+    }
+  },
 };
