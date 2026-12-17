@@ -15,7 +15,7 @@
     {#if data.badge}
       <p class="muted">Your link: <a href={`/badge/${data.badge.slug}`}>/badge/{data.badge.slug}</a></p>
     {:else}
-      <label>Badge URL name <input name="slug" placeholder="morning-coffee" autocapitalize="none" minlength="3" maxlength="30" value={form?.slug ?? ''} required /></label>
+      <label>Badge URL name <input name="slug" placeholder="alice" autocapitalize="none" minlength="3" maxlength="30" value={form?.slug ?? ''} required /></label>
       <small class="muted">Choose carefully: your badge URL stays the same when you edit your profile.</small>
     {/if}
     <label>Bio <textarea name="bio" maxlength="280" rows="3" value={form?.bio ?? data.badge?.bio ?? ''}></textarea></label>

@@ -41,11 +41,11 @@ Any signed-in user can create a named key under **API keys** (`/account/api-keys
 Use the date from `GET` when voting. Repeating a vote doesn't stack, switching direction updates the same vote, and an out-of-date day returns `409` with the current `votingDay`. The website and API count votes against the same account and daily limit.
 
 ```sh
-# Public (can be called by a display that just shows badge counts):
-curl http://localhost:5173/api/v1/badges/morning-coffee
+# Public: assumes someone has published a badge with the slug alice.
+curl http://localhost:5173/api/v1/badges/alice
 
 # Set REPUTATION_API_KEY and use the votingDay returned by GET:
-curl -X PUT http://localhost:5173/api/v1/badges/morning-coffee/vote \
+curl -X PUT http://localhost:5173/api/v1/badges/alice/vote \
   -H "Authorization: Bearer $REPUTATION_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{"day":"YYYY-MM-DD","direction":"plus"}'

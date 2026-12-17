@@ -14,8 +14,8 @@
   </div>
   <div class="panel sample">
     <p class="eyebrow">Example badge</p>
-    <h2>Morning Coffee</h2>
-    <p>Good coffee, good company.</p>
+    <h2>Alice</h2>
+    <p>Always happy to help.</p>
     <div class="totals" aria-label="32 plus votes, 2 minus votes">
       <span class="plus">+32</span><span class="minus">−2</span>
     </div>
