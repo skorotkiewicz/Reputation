@@ -38,13 +38,20 @@ Any signed-in user can create a named key under **API keys** (`/account/api-keys
 | `GET` | `/api/v1/badges/:slug` | Public: returns badge details, totals (`plus`, `minus`, `people`), and the current UTC `votingDay`. |
 | `PUT` | `/api/v1/badges/:slug/vote` | Bearer key: set today’s vote with JSON `{"day":"YYYY-MM-DD","direction":"plus"}` (or `"minus"`). Both fields are required. |
 
-Use the `votingDay` returned by `GET` as `day` so a retry after midnight can’t cast a new vote. A missing or malformed `day` returns `400`; a valid date other than today returns `409` with the current `votingDay`. Repeating a vote on the same day doesn’t stack, and web and API votes share the same limit.
+### Required UTC voting day
+
+Every `PUT` vote must include `day` as a `YYYY-MM-DD` string matching the server’s current UTC date. Copy `votingDay` from the badge’s `GET` response; don’t use your local calendar date or omit the field.
+
+- **`400 invalid_day`**: `day` is missing or isn’t a valid date in `YYYY-MM-DD` format.
+- **`409 not_current_day`**: `day` is valid but isn’t the current UTC day. The response includes the current `votingDay`.
+
+Keep the original `day` when retrying the same vote so a retry after midnight can’t cast a new one. Repeating a vote on the same day doesn’t stack, and web and API votes share the same limit.
 
 ```sh
 # Public: assumes someone has published a badge with the slug alice.
 curl http://localhost:5173/api/v1/badges/alice
 
-# Set REPUTATION_API_KEY and use the votingDay returned by GET:
+# Set REPUTATION_API_KEY and replace YYYY-MM-DD with the returned votingDay:
 curl -X PUT http://localhost:5173/api/v1/badges/alice/vote \
   -H "Authorization: Bearer $REPUTATION_API_KEY" \
   -H 'Content-Type: application/json' \
