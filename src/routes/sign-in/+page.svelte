@@ -18,7 +18,12 @@
     <label>Password
       <input name="password" type="password" autocomplete={register ? 'new-password' : 'current-password'} minlength="12" maxlength="128" required />
     </label>
-    {#if register}<small class="muted">Use at least 12 characters. Your email stays private.</small>{/if}
+    {#if register}
+      <label>Confirm password
+        <input name="passwordConfirmation" type="password" autocomplete="new-password" minlength="12" maxlength="128" required />
+      </label>
+      <small class="muted">Use at least 12 characters. Your email stays private.</small>
+    {/if}
     {#if form?.message}<p class="notice" role="alert">{form.message}</p>{/if}
     <button class="button primary" type="submit">{register ? 'Create account' : 'Sign in'}</button>
   </form>

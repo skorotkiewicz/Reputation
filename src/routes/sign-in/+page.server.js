@@ -28,6 +28,9 @@ async function authenticate(event, register) {
 
   let user;
   if (register) {
+    if (data.get('passwordConfirmation') !== password) {
+      return fail(400, { message: 'Passwords do not match.', email, register });
+    }
     try {
       user = await db().user.create({
         data: { email, passwordHash: await hashPassword(password) }, select: { id: true },
