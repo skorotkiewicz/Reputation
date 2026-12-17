@@ -1,5 +1,6 @@
 import { env } from '$env/dynamic/private';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { postgresConnectionOptions } from './db-tls.js';
 import { PrismaClient } from './generated/prisma/client';
 
 /** @type {typeof globalThis & { reputationDb?: PrismaClient }} */
@@ -11,7 +12,9 @@ export function db() {
     if (!connectionString) throw new Error('DATABASE_URL is not set. See .env.example.');
 
     global.reputationDb = new PrismaClient({
-      adapter: new PrismaPg({ connectionString }, { schema: 'reputation' }),
+      adapter: new PrismaPg(postgresConnectionOptions(connectionString, env.DATABASE_CA_CERT), {
+        schema: 'reputation',
+      }),
     });
   }
   return global.reputationDb;

@@ -22,7 +22,8 @@ The `reputation` database **schema** and its own migration history are isolated 
 - Use the **SvelteKit** framework preset. Leave the **Output Directory** override disabled: the Vercel adapter produces `.vercel/output`, which includes server functions, not a static `public` directory.
 - Keep **Automatically expose System Environment Variables** enabled so `VERCEL=1` selects the Vercel adapter. Local builds still use the Node adapter.
 - Set `DATABASE_URL` in the Vercel environment for the deployment you’re targeting. It must point to a PostgreSQL host that Vercel can reach, include `?schema=reputation` (or `&schema=reputation` if other query parameters are present), and stay server-only. Do not prefix it with `PUBLIC_` or `VITE_`.
-- Apply migrations separately with `bun run db:deploy`, using a migration connection for the hosted database. A successful build only generates Prisma Client; it does not apply migrations.
+- If the database uses a private CA and the app reports `self-signed certificate in certificate chain`, add a server-only `DATABASE_CA_CERT` environment variable in Vercel. Paste the provider’s full CA certificate PEM, including the `BEGIN CERTIFICATE` and `END CERTIFICATE` lines, and redeploy. The app uses that CA and still verifies the database hostname. With this variable set, the app’s TLS options take precedence over `sslmode` in `DATABASE_URL`; don’t include `sslrootcert`, `sslcert`, or `sslkey` in that URL.
+- Apply migrations separately with `bun run db:deploy`, using a migration connection for the hosted database. A successful build only generates Prisma Client; it does not apply migrations. `DATABASE_CA_CERT` configures the app’s Postgres driver, not the Prisma migration CLI; use your database provider’s Prisma migration connection instructions for CLI TLS.
 
 ## Customize and share your badge
 
