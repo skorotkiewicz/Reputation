@@ -3,6 +3,7 @@
   import { enhance } from '$app/forms';
   /** @type {import('./$types').PageProps} */
   let { data, form } = $props();
+  let connectedCount = $derived(data.providers.filter(({ connected }) => connected).length);
 </script>
 
 <svelte:head><title>My badge — Reputation</title></svelte:head>
@@ -88,8 +89,14 @@
     </button>
   </form>
   {#if data.providers.length}
-    <div class="vote-area connected-accounts" id="connected-accounts">
-      <h2>Connected accounts</h2>
+    <details
+      class="vote-area connected-accounts"
+      id="connected-accounts"
+      open={!!data.connectedProvider || data.connectionError}
+    >
+      <summary>
+        Connected accounts <span class="muted">· {connectedCount} connected</span>
+      </summary>
       <p class="muted">
         Connect a provider with the same verified email to sign in to this account.
       </p>
@@ -117,11 +124,14 @@
           </li>
         {/each}
       </ul>
-    </div>
+    </details>
   {/if}
 </section>
 
 <style>
+  .connected-accounts summary {
+    font-weight: 700;
+  }
   .connected-accounts li {
     align-items: center;
   }
