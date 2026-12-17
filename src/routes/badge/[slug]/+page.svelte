@@ -23,7 +23,6 @@
   <div class="totals" aria-label={`${data.stats.plus} plus votes, ${data.stats.minus} minus votes`}>
     <span class="plus">+{data.stats.plus}</span><span class="minus">−{data.stats.minus}</span>
   </div>
-  <p class="muted">{data.stats.people} distinct {data.stats.people === 1 ? 'voter' : 'voters'}</p>
 
   <div class="vote-area">
     {#if data.isOwner}
@@ -33,14 +32,15 @@
         <a href="/account">Edit badge</a>
       </div>
       <p class="muted" aria-live="polite">{copyStatus}</p>
-    {:else if data.signedIn}
+    {:else if data.voterAccount}
       <h2>How did it go today?</h2>
       <form method="POST" use:enhance class="actions">
+        <input type="hidden" name="voterAccount" value={data.voterAccount} />
         <input type="hidden" name="day" value={data.today} />
         <button class="button plus" name="intent" value="PLUS" aria-pressed={data.currentVote === 'PLUS'}>+ Vote</button>
         <button class="button minus" name="intent" value="MINUS" aria-pressed={data.currentVote === 'MINUS'}>− Vote</button>
       </form>
-      <p class="muted">You can switch your vote until midnight UTC, but you can’t remove it. After midnight it’s locked.</p>
+      <p class="muted">You can only switch your own vote, and only until midnight UTC. Votes can’t be removed.</p>
     {:else}
       <a class="button primary" href={`/sign-in?next=${encodeURIComponent(`/badge/${data.badge.slug}`)}`}>Sign in to vote</a>
     {/if}

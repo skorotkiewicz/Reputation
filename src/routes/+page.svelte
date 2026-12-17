@@ -19,6 +19,5 @@
     <div class="totals" aria-label="32 plus votes, 2 minus votes">
       <span class="plus">+32</span><span class="minus">−2</span>
     </div>
-    <p class="muted">18 distinct voters</p>
   </div>
 </section>

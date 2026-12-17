@@ -8,12 +8,14 @@ export async function load({ params, locals }) {
   const record = await findBadge(params.slug);
   if (!record) error(404, 'Badge not found');
   const { id, ownerId, ...badge } = record;
+  const isOwner = locals.user?.id === ownerId;
+  const voterAccount = isOwner ? null : (locals.user?.id ?? null);
   const today = utcDay().toISOString().slice(0, 10);
   const [stats, ownVotes] = await Promise.all([
     badgeStats(id),
-    locals.user && locals.user.id !== ownerId
+    voterAccount
       ? db().vote.findMany({
-          where: { badgeId: id, voterId: locals.user.id },
+          where: { badgeId: id, voterId: voterAccount },
           select: { day: true, direction: true }, orderBy: { day: 'desc' },
         })
       : [],
@@ -22,7 +24,8 @@ export async function load({ params, locals }) {
   return {
     badge,
     stats,
-    isOwner: locals.user?.id === ownerId,
+    isOwner,
+    voterAccount,
     today,
     currentVote: votes.find((vote) => vote.day === today)?.direction ?? null,
     history: votes.filter((vote) => vote.day < today),
@@ -36,6 +39,10 @@ export const actions = {
     const badge = await findBadge(params.slug);
     if (!badge) error(404, 'Badge not found');
     const form = await request.formData();
+    // The session identifies the voter. The form value only catches stale tabs after an account switch.
+    if (form.get('voterAccount') !== locals.user.id) {
+      return fail(409, { message: 'This voting form is out of date. Refresh the page before voting.' });
+    }
     const result = await writeVote(badge, locals.user.id, form.get('intent'), form.get('day'));
     if (!result.ok) return fail(result.status ?? 400, { message: result.message });
     redirect(303, url.pathname);

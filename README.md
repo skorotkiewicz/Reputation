@@ -19,7 +19,7 @@ The `reputation` database **schema** and its own migration history are isolated 
 
 ## How voting works
 
-- Anyone can see a published badge and its plus, minus, and distinct voter totals. Voter identities and vote histories aren’t public.
+- Anyone can see a published badge and its plus and minus totals. The public API also returns a distinct voter count. Voter identities and vote histories aren’t public.
 - A signed-in account can vote once per badge per UTC calendar day, except on its own badge. The database enforces that rule with the composite key in `prisma/schema.prisma`.
 - You can switch today’s vote between plus and minus, but you can’t remove it. After midnight UTC it’s locked, and a new voting day starts.
 
