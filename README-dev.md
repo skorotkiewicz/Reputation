@@ -17,6 +17,13 @@ bun run dev
 
 The `reputation` database **schema** and its own migration history are isolated from existing tables in `public`. Preserve `?schema=reputation` in `DATABASE_URL`; URL-encode special characters in the password. Never commit `.env`.
 
+## Deploy on Vercel
+
+- Use the **SvelteKit** framework preset. Leave the **Output Directory** override disabled: the Vercel adapter produces `.vercel/output`, which includes server functions, not a static `public` directory.
+- Keep **Automatically expose System Environment Variables** enabled so `VERCEL=1` selects the Vercel adapter. Local builds still use the Node adapter.
+- Set `DATABASE_URL` in the Vercel environment for the deployment you’re targeting. It must point to a PostgreSQL host that Vercel can reach, include `?schema=reputation` (or `&schema=reputation` if other query parameters are present), and stay server-only. Do not prefix it with `PUBLIC_` or `VITE_`.
+- Apply migrations separately with `bun run db:deploy`, using a migration connection for the hosted database. A successful build only generates Prisma Client; it does not apply migrations.
+
 ## Customize and share your badge
 
 In **My badge**, you can set optional avatar and background images with direct HTTPS URLs. Visitors’ browsers load the images directly from their hosts. If you leave a URL blank or an image fails to load, the badge shows your initials for the avatar or the default landscape for the background.

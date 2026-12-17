@@ -28,5 +28,6 @@ dist-ssr
 .env.*
 !.env.example
 .svelte-kit/
+.vercel/
 build/
 /src/lib/server/generated/
